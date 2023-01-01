@@ -32,6 +32,14 @@ def department_sum(res: dict) -> int:
 
    return dp_s
 
+# Extract List of Departments
+#def department_list(res: list) -> list:
+#   dept_l: list = []
+#   for i in res:
+#      dept_l.append(i['name'])
+#
+#   return dept_l 
+
 # Extract Sum of Universities
 def university_sum(res: dict) -> int:
    uni_s = len(res['records'])
@@ -70,6 +78,14 @@ def bases_departments_year(res: dict) -> list:
 
    return bs_ds_y
 
+# Extract Positions, of Year, by ExamType
+def positions_year_examType(res: dict) -> list:
+   po_y_ex: list = []
+   for i in range(len(res['records'])):
+      po_y_ex.append([res['records'][i]['year'], res['records'][i]['positions'], res['records'][i]['specialCat']])
+      
+   return po_y_ex
+
 
 # Turn to DataFrame
 def to_dataFrame(modded_data: list, cols: list) -> pd.core.frame.DataFrame:
@@ -107,18 +123,37 @@ def get_uniList() -> list:
    #print(data)
    return data
 
-def get_depts_by_uni() -> list:
-   data: list = []
-   for i in range(len(uniIDs)):
-      myURL: str = 'https://vaseis.iee.ihu.gr/api/index.php/departments/university/'+ str(uniIDs[i][0])
-      theSum: int = department_sum(call_api(myURL))
-      data.append([uniIDs[i][1], theSum])
+# def get_uni_titles() -> list:
+#    data: list = []
+#    for i in range(len(uniIDs)):
+#       data.append(uniIDs[i][1])
+#    print(data)
+#    return data
+
+def get_uni_id_by_title(theTitle) -> int:
+   data: int = 0
+   theList = get_uniList()
+   for i in range(len(theList)):
+      if(theList[i][1]==theTitle):
+         data = theList[i][0]
    #print(data)
    return data
+
+
+#def get_depts_by_uni(theTitle) -> list:
+#   data: list = []
+#   theID: int = get_uni_id_by_title(theTitle)
+#   myURL: str = 'https://vaseis.iee.ihu.gr/api/index.php/departments/university/'+ str(theID)
+#   theDepts: list = department_list(call_api(myURL))
+#   for i in range(len(theDepts)):
+#      data.append(theDepts[i])
+#   #print(data)
+#   return data
 
 def get_examTypes() -> str:
    data: str = exam_types(call_api('https://vaseis.iee.ihu.gr/api/index.php/bases/2022/department/1625'))
    #print(data)
+
    return data
 
 def get_bases_department() -> list:
@@ -172,5 +207,11 @@ def get_successful_preferences_top_3() -> list:
    
    link = 'https://vaseis.iee.ihu.gr/api/index.php/v1.0/statistics/department/1625'
    data: list = successful_preferences_top_3(call_api(link))
+   #print(data)
+   return data
+
+def get_positions_year_examType(tType) -> list:
+   link = 'https://vaseis.iee.ihu.gr/api/index.php/bases/department/98?type=' + tType
+   data: list = positions_year_examType(call_api(link))
    #print(data)
    return data

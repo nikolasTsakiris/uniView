@@ -17,41 +17,43 @@ def insert_user(mail, username, password) -> bool:
         db.close()
     return True
 
-
-def insert_preference(cr_usnm) -> None:
+def insert_preference(cr_usnm, uid, op1, op2, op3, op4) -> None:
     db = get_db()
     cursor = db.cursor()
     statement: str
-    statement = "SELECT username FROM User WHERE username = (?);"
+    statement = "SELECT id FROM User WHERE username = (?);"
     cursor.execute(statement, [cr_usnm])
     exist = cursor.fetchone()
     
     if exist is not None:
-        insert_university(db, cursor, "ΑΠΘ", cr_usnm)
+        statement: str
+        statement = "INSERT INTO Preference(positions,department,year,base,user_id) VALUES(?,?,?,?,?);"
+        cursor.execute(statement, [op1,op2,op3,op4,uid])
 
-
-#def insert_city():
-#
-#
-
-def insert_university(db, cursor, uni, cr_usnm) -> bool:
-    statement: str
-    statement = "INSERT INTO Preference(university, user_id) VALUES(?, ?);"
-    cursor.execute(statement, [uni, cr_usnm])
     db.commit()
     db.close()
-    return True
 
+def get_preferences(uid) -> None:
+    db = get_db()
+    cursor = db.cursor()
+    s1: str
+    s2: str
+    s3: str
+    s4: str
+    s1 = "SELECT DISTINCT positions FROM Preference WHERE user_id = (?);"
+    cursor.execute(s1, [uid])
+    ps = cursor.fetchall()
+    s2 = "SELECT DISTINCT department FROM Preference WHERE user_id = (?);"
+    cursor.execute(s2, [uid])
+    de = cursor.fetchall()
+    s3 = "SELECT DISTINCT year FROM Preference WHERE user_id = (?);"
+    cursor.execute(s3, [uid])
+    ye = cursor.fetchall()
+    s4 = "SELECT DISTINCT base FROM Preference WHERE user_id = (?);"
+    cursor.execute(s4, [uid])
+    ba = cursor.fetchall()
+    
+    db.commit()
+    db.close()
 
-
-#def insert_department():
-#
-#
-
-#def insert_year():
-#
-#
-
-#def insert_base():
-
-
+    return ps, de, ye, ba
