@@ -7,10 +7,10 @@ class User(UserMixin, database.Model):
     username = database.Column(database.String(16), unique=True)
     password = database.Column(database.String(32))
 
-class Preferences(database.Model):
+class Dashboard(database.Model):
     id = database.Column(database.Integer, primary_key=True)
     user_id = database.Column(database.Integer, database.ForeignKey(User.id)) 
-    city = database.Column(database.String(20))
-    university = database.Column(database.String(45))
+    base = database.Column(database.String(45))
     department = database.Column(database.String(45))
-    year = database.Column(database.Integer())
+    year = database.Column(database.String(4))
+    school = database.Column(database.String(45))

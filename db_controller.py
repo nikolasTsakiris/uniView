@@ -17,7 +17,7 @@ def insert_user(mail, username, password) -> bool:
         db.close()
     return True
 
-def insert_preference(cr_usnm, uid, op1, op2, op3, op4) -> None:
+def insert_preference(cr_usnm, uid, op1, op2, op4, op5) -> None:
     db = get_db()
     cursor = db.cursor()
     statement: str
@@ -27,33 +27,55 @@ def insert_preference(cr_usnm, uid, op1, op2, op3, op4) -> None:
     
     if exist is not None:
         statement: str
-        statement = "INSERT INTO Preference(positions,department,year,base,user_id) VALUES(?,?,?,?,?);"
-        cursor.execute(statement, [op1,op2,op3,op4,uid])
+        statement = "INSERT INTO Dashboard(school,base,year,department,user_id) VALUES(?,?,?,?,?);"
+        cursor.execute(statement, [op1,op2,op4,op5,uid])
 
     db.commit()
     db.close()
 
-def get_preferences(uid) -> None:
+def get_preferences(uid):
     db = get_db()
     cursor = db.cursor()
-    s1: str
-    s2: str
-    s3: str
-    s4: str
-    s1 = "SELECT DISTINCT positions FROM Preference WHERE user_id = (?);"
-    cursor.execute(s1, [uid])
-    ps = cursor.fetchall()
-    s2 = "SELECT DISTINCT department FROM Preference WHERE user_id = (?);"
-    cursor.execute(s2, [uid])
-    de = cursor.fetchall()
-    s3 = "SELECT DISTINCT year FROM Preference WHERE user_id = (?);"
-    cursor.execute(s3, [uid])
-    ye = cursor.fetchall()
-    s4 = "SELECT DISTINCT base FROM Preference WHERE user_id = (?);"
-    cursor.execute(s4, [uid])
-    ba = cursor.fetchall()
+    stm: str
+    stm = "SELECT * FROM Dashboard WHERE user_id = (?);"
+    cursor.execute(stm, [uid])
+    res = cursor.fetchall()
+    tableaus = []
+
+    for i in range(len(res)):
+        if res[i][4][-1] == '"': correct = res[i][5][:-1]; tableaus.append([res[i][0], res[i][1], res[i][2], res[i][3], correct])
+        else: tableaus.append([res[i][0], res[i][1], res[i][2], res[i][3], res[i][4]])
     
     db.commit()
     db.close()
 
-    return ps, de, ye, ba
+    return tableaus
+
+def del_preferences(tableaus):
+    db = get_db()
+    cursor = db.cursor()
+    stm: str
+    stm = "DELETE FROM Dashboard WHERE id = (?);"
+
+    for i in range(len(tableaus)):
+        cursor.execute(stm, [tableaus[i]])
+    
+    
+
+    db.commit()
+    db.close()
+
+    return tableaus
+
+def del_user(uid):
+    db = get_db()
+    cursor = db.cursor()
+    stm: str
+    stm = "DELETE FROM User WHERE id = (?);"
+    stm2 = "DELETE FROM Dashboard WHERE user_id = (?);"
+
+    cursor.execute(stm, [uid])
+    cursor.execute(stm2, [uid])
+    
+    db.commit()
+    db.close()
